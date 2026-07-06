@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, RefreshCw, Star } from "lucide-react";
-import { tools } from "@/lib/data";
+import { useTools } from "@/lib/useTools";
 import { seededPick, todayKey } from "@/lib/dailySeed";
 import type { Tool } from "@/lib/types";
 import {
@@ -16,14 +16,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-// 偏向板块三:灵感库条目在抽取池里出现两次,冷门 API/SDK 被抽中的概率翻倍
-const pool: Tool[] = [
-  ...tools,
-  ...tools.filter((t) => t.part === "API & SDK 灵感库"),
-];
-
 // 每日发现:当天日期做种子,同一天固定 3 个,过零点换新;支持收藏与「再来 3 个」
 export function DiscoverDeck() {
+  const tools = useTools();
+  // 偏向板块三:灵感库条目在抽取池里出现两次,冷门 API/SDK 被抽中的概率翻倍
+  const pool: Tool[] = useMemo(
+    () => [...tools, ...tools.filter((t) => t.part === "API & SDK 灵感库")],
+    [tools]
+  );
   // 日期与随机抽取依赖浏览器环境,挂载后再算,避免和构建时的静态 HTML 不一致
   const [today, setToday] = useState<string | null>(null);
   const [extraDraw, setExtraDraw] = useState(0);
@@ -53,7 +53,7 @@ export function DiscoverDeck() {
       if (picked.length === 3) break;
     }
     return picked;
-  }, [today, extraDraw]);
+  }, [today, extraDraw, pool]);
 
   function toggleStar(id: string) {
     const next = new Set(starred);

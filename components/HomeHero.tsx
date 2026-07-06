@@ -8,7 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "./SearchBar";
-import { tools } from "@/lib/data";
+import { useTools } from "@/lib/useTools";
 
 gsap.registerPlugin(useGSAP);
 
@@ -16,6 +16,7 @@ gsap.registerPlugin(useGSAP);
 export function HomeHero() {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const tools = useTools();
   const [query, setQuery] = useState("");
 
   useGSAP(

@@ -34,13 +34,16 @@
 - `/browse/` — 浏览：卡片网格 + 三级筛选（板块 → 分类 → 标签多选）+ Fuse.js 模糊搜索
 - `/tool/[id]/` — 详情：全字段展示，替代品可点击跳转站内
 
-## ⚙️ 工作原理
+## 技术栈(前后端分离)
 
-- **Next.js（App Router）+ 静态导出**（`output: 'export'`）——零后端、零数据库、无需任何密钥，构建产物是纯静态文件
-- **内容全部存 `data/toolbox.json`**，构建时静态打进页面，每个条目生成独立详情页
-- **Fuse.js 纯前端模糊搜索**，无需搜索服务
-- **每日发现的「随机」是确定性的**：用当天日期做种子，同一天所有人看到同样的 3 个推荐，过零点自动换新
-- **GSAP 动效**（hero 入场、滚动渐显，克制使用）
+- **后端:Supabase**(表 `opc_tools`,RLS 公开只读,前端用 publishable key 访问,只能查不能写)
+- 前端:Next.js(App Router)+ 静态导出(`output: 'export'`)
+- 数据流:页面先用构建时打包的 `data/toolbox.json` 快照秒开,挂载后从 Supabase 拉最新数据热替换;后端不可用时静默降级到快照
+- shadcn/ui + Tailwind CSS 4 + lucide-react
+- GSAP(hero 入场、滚动渐显,克制)
+- Fuse.js 纯前端模糊搜索(索引随运行时数据热替换自动重建)
+
+改内容只需要写 Supabase(浏览/发现/搜索立即生效);新条目的详情页和首页计数需要重新构建部署(静态导出的限制)。构建前跑 `node scripts/pull-data.mjs` 把最新数据同步回快照。
 
 ## ⚡ 快速开始
 
@@ -48,6 +51,7 @@
 npm install
 npm run dev        # 开发服务器 http://localhost:3000
 npm run build      # 静态导出,产物在 out/
+node scripts/pull-data.mjs  # 从 Supabase 同步最新数据到 data/toolbox.json(构建前跑)
 node scripts/validate.mjs   # 校验数据:字段齐全、id 不重复、标签在池内
 ```
 
@@ -60,19 +64,11 @@ node scripts/validate.mjs   # 校验数据:字段齐全、id 不重复、标签�
 
 ## 📁 项目结构
 
-```
-app/                  # 页面路由:首页 / discover / browse / tool/[id]
-components/           # 业务组件(HomeHero、DiscoverDeck、BrowseClient 等)+ shadcn/ui
-lib/                  # 数据加载、分类/标签定义、每日种子、搜索、类型
-data/
-├── toolbox.json      # 最终数据(224 条),字段结构见 lib/types.ts
-├── research/         # 阶段 A 联网核实的原始素材
-├── batches/          # 阶段 B 分批起草的中间产物
-└── _changelog.md     # 核实过程中删除/改名/替换的记录
-scripts/              # 数据校验与批处理脚本
-```
-
-> 所有定价信息核实于 2026-07，拿不准的条目标注「待核实」标签，以官网为准。
+- **数据源是 Supabase 的 `opc_tools` 表**(238 条);`data/toolbox.json` 是构建快照 + 降级备份,字段结构见 `lib/types.ts`
+- `data/research/` — 阶段 A 联网核实的原始素材
+- `data/batches/` — 阶段 B 分批起草的中间产物
+- `data/_changelog.md` — 核实过程中删除/改名/替换的记录
+- 所有定价信息核实于 2026-07,拿不准的条目标注「待核实」标签,以官网为准
 
 ## ⭐ Star History
 
