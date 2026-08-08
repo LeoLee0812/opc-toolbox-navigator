@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// 纯静态站（Next output: "export"）：不需要 Worker 脚本，
+	// 直接由 Workers Static Assets 托管 out/ 目录。
+	"name": "opc-toolbox-navigator",
+	"compatibility_date": "2026-08-01",
+	"assets": {
+		"directory": "./out",
+		// 找不到的路径回落到 Next 导出的 404 页面
+		"not_found_handling": "404-page"
+	},
+	// 自定义域名不写在这里：本机 API Token 没有 Workers Routes 的编辑权限，
+	// 写了会让 deploy 在最后一步报 Authentication error。
+	// 域名走 CF API 的 /accounts/{id}/workers/domains 单独绑。
+	"observability": {
+		"enabled": true
+	}
+}

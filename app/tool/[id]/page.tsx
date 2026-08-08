@@ -15,6 +15,7 @@ import { byId, byName, tools } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { FavButton } from "@/components/FavButton";
 
 // 静态导出:为全部条目生成页面
 export const dynamicParams = false;
@@ -70,6 +71,7 @@ export default async function ToolPage({
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-bold">{tool.name}</h1>
+          <FavButton id={tool.id} />
           <a
             href={tool.official_url}
             target="_blank"

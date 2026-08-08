@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Tool } from "@/lib/types";
+import { FavButton } from "./FavButton";
 import {
   Card,
   CardContent,
@@ -22,9 +23,10 @@ export function ToolCard({ tool }: { tool: Tool }) {
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-base leading-snug">{tool.name}</CardTitle>
-            <Badge variant="outline" className="shrink-0">
-              {tool.category}
-            </Badge>
+            <div className="flex shrink-0 items-center gap-1">
+              <Badge variant="outline">{tool.category}</Badge>
+              <FavButton id={tool.id} />
+            </div>
           </div>
           <CardDescription>{tool.cn}</CardDescription>
         </CardHeader>

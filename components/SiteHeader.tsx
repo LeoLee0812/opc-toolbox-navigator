@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, Sparkles } from "lucide-react";
+import { Compass, Sparkles, Star } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +14,10 @@ export function SiteHeader() {
         <nav className="flex items-center gap-1">
           <Button render={<Link href="/browse/" />} variant="ghost" size="sm">
             全部工具
+          </Button>
+          <Button render={<Link href="/favs/" />} variant="ghost" size="sm" className="gap-1">
+            <Star className="size-4" />
+            收藏
           </Button>
           <Button render={<Link href="/discover/" />} variant="default" size="sm" className="gap-1">
             <Sparkles className="size-4" />

@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, RefreshCw, Star } from "lucide-react";
 import { useTools } from "@/lib/useTools";
+import { useFavs } from "@/lib/favs";
 import { seededPick, todayKey } from "@/lib/dailySeed";
+import { FavButton } from "./FavButton";
 import type { Tool } from "@/lib/types";
 import {
   Card,
@@ -27,14 +29,11 @@ export function DiscoverDeck() {
   // 日期与随机抽取依赖浏览器环境,挂载后再算,避免和构建时的静态 HTML 不一致
   const [today, setToday] = useState<string | null>(null);
   const [extraDraw, setExtraDraw] = useState(0);
-  const [starred, setStarred] = useState<Set<string>>(new Set());
+  // 收藏走云端同步(lib/favs.ts),不再是本页私有的 localStorage 状态
+  const starred = new Set(useFavs());
 
   useEffect(() => {
     setToday(todayKey());
-    try {
-      const saved = JSON.parse(localStorage.getItem("starred") ?? "[]");
-      setStarred(new Set(saved));
-    } catch {}
   }, []);
 
   // 池子里同一条可能出现两次,抽下标后按 id 去重,不够再补抽
@@ -54,16 +53,6 @@ export function DiscoverDeck() {
     }
     return picked;
   }, [today, extraDraw, pool]);
-
-  function toggleStar(id: string) {
-    const next = new Set(starred);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setStarred(next);
-    try {
-      localStorage.setItem("starred", JSON.stringify([...next]));
-    } catch {}
-  }
 
   const starredTools = tools.filter((t) => starred.has(t.id));
 
@@ -103,20 +92,23 @@ export function DiscoverDeck() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         {deck.map((tool) => (
-          <DiscoverCard
-            key={tool.id}
-            tool={tool}
-            starred={starred.has(tool.id)}
-            onStar={() => toggleStar(tool.id)}
-          />
+          <DiscoverCard key={tool.id} tool={tool} />
         ))}
       </div>
 
       {starredTools.length > 0 && (
         <section className="rounded-xl border border-dashed p-4">
-          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-medium">
-            <Star className="size-4 text-amber-500" />
-            我的宝藏清单({starredTools.length})
+          <h2 className="mb-3 flex items-center justify-between text-sm font-medium">
+            <span className="flex items-center gap-1.5">
+              <Star className="size-4 text-amber-500" />
+              我的宝藏清单({starredTools.length})
+            </span>
+            <Link
+              href="/favs/"
+              className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+            >
+              查看全部收藏 →
+            </Link>
           </h2>
           <div className="flex flex-wrap gap-2">
             {starredTools.map((t) => (
@@ -138,33 +130,13 @@ export function DiscoverDeck() {
 }
 
 // 单张发现卡:默认展示 what / why / use_case 三段,可收藏或跳详情
-function DiscoverCard({
-  tool,
-  starred,
-  onStar,
-}: {
-  tool: Tool;
-  starred: boolean;
-  onStar: () => void;
-}) {
+function DiscoverCard({ tool }: { tool: Tool }) {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-lg">{tool.name}</CardTitle>
-          <button
-            type="button"
-            onClick={onStar}
-            aria-pressed={starred}
-            aria-label={starred ? "取消收藏" : "收藏到宝藏清单"}
-            className="rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Star
-              className={
-                starred ? "size-5 fill-amber-400 text-amber-500" : "size-5 text-muted-foreground"
-              }
-            />
-          </button>
+          <FavButton id={tool.id} />
         </div>
         <CardDescription>{tool.cn}</CardDescription>
         <div className="flex flex-wrap gap-1.5 pt-1">
